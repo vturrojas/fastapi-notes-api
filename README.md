@@ -1,3 +1,5 @@
+![CI](https://github.com/vturrojas/fastapi-notes-api/actions/workflows/tests.yml/badge.svg)
+
 # FastAPI Notes API
 
 A clean, testable FastAPI backend for managing notes.
@@ -20,3 +22,12 @@ app/
 ├── db/         # Persistence layer (future)
 └── main.py     # App entrypoint
 tests/
+
+## Common Commands
+
+```bash
+make dev     # run dev server
+make test    # run tests
+make lint    # ruff lint
+make fmt     # ruff format
+make ci      # fmt-check + lint + coverage
