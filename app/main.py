@@ -3,18 +3,19 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app.api.notes import router as notes_router
-from app.services.notes import NotesStore
+from app.db.base import Base
+from app.db.session import engine
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup
-    app.state.notes_store = NotesStore.new()
+    # startup
+    Base.metadata.create_all(bind=engine)
     yield
-    # Shutdown (nothing to clean up yet)
+    # shutdown (nothing needed yet)
 
 
-app = FastAPI(title="Notes API (Fast Track)", lifespan=lifespan)
+app = FastAPI(title="Notes API (SQLite)", lifespan=lifespan)
 
 app.include_router(notes_router)
 
