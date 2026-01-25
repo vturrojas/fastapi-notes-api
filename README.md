@@ -1,7 +1,21 @@
-# FastAPI Notes Project
+# FastAPI Notes API
 
-## Setup
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
+A clean, testable FastAPI backend for managing notes.
+Built as a reference project for modern FastAPI structure, testing, and CI.
+
+## Features
+- FastAPI + Pydantic v2
+- Clean service / schema / API separation
+- Pytest-based test suite
+- GitHub Actions CI
+- FastAPI CLI (`fastapi dev`, `fastapi run`)
+
+## Project Structure
+```text
+app/
+├── api/        # Route handlers
+├── services/   # Business logic
+├── schemas/    # Pydantic models
+├── db/         # Persistence layer (future)
+└── main.py     # App entrypoint
+tests/
