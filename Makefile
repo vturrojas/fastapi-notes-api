@@ -22,3 +22,6 @@ fmt-check:
 	ruff format --check .
 
 ci: fmt-check lint cov
+
+deps:
+	pip install -r requirements.txt -r requirements-dev.txt
