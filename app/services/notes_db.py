@@ -1,4 +1,8 @@
-from sqlalchemy import select
+from __future__ import annotations
+
+from datetime import UTC, datetime
+
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.db.models import Note
@@ -24,24 +28,35 @@ def create(db: Session, payload: NoteCreate) -> NoteOut:
 
 
 def list_notes(db: Session, offset: int = 0, limit: int = 20) -> list[NoteOut]:
-    stmt = select(Note).order_by(Note.id).offset(offset).limit(limit)
+    stmt = (
+        select(Note).where(Note.deleted_at.is_(None)).order_by(Note.id).offset(offset).limit(limit)
+    )
     notes = db.execute(stmt).scalars().all()
     return [to_schema(n) for n in notes]
 
 
+def count_notes(db: Session) -> int:
+    stmt = select(func.count()).select_from(Note).where(Note.deleted_at.is_(None))
+    return int(db.execute(stmt).scalar_one())
+
+
 def get(db: Session, note_id: int) -> NoteOut | None:
     n = db.get(Note, note_id)
-    return to_schema(n) if n else None
+    if not n or n.deleted_at is not None:
+        return None
+    return to_schema(n)
 
 
 def update(db: Session, note_id: int, payload: NoteUpdate) -> NoteOut | None:
     n = db.get(Note, note_id)
     if not n:
         return None
+
     if payload.title is not None:
         n.title = payload.title
     if payload.body is not None:
         n.body = payload.body
+
     db.commit()
     db.refresh(n)
     return to_schema(n)
@@ -49,8 +64,9 @@ def update(db: Session, note_id: int, payload: NoteUpdate) -> NoteOut | None:
 
 def delete(db: Session, note_id: int) -> bool:
     n = db.get(Note, note_id)
-    if not n:
+    if not n or n.deleted_at is not None:
         return False
-    db.delete(n)
+
+    n.deleted_at = datetime.now(UTC)
     db.commit()
     return True

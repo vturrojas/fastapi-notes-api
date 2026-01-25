@@ -19,3 +19,7 @@ env/
 # OS
 .DS_Store
 Thumbs.db
+test_notes.db
+
+# local sqlite db files
+*.db
