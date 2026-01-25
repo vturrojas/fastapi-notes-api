@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.db.session import get_db
 from app.schemas.notes import NoteCreate, NoteOut, NoteUpdate
+from app.schemas.pagination import NotesPage
 from app.services import notes_db
 
 router = APIRouter(prefix="/notes", tags=["notes"])
@@ -13,13 +14,15 @@ def create_note(payload: NoteCreate, db: Session = Depends(get_db)) -> NoteOut:
     return notes_db.create(db, payload)
 
 
-@router.get("", response_model=list[NoteOut])
+@router.get("", response_model=NotesPage)
 def list_notes(
     db: Session = Depends(get_db),
     offset: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
-) -> list[NoteOut]:
-    return notes_db.list_notes(db, offset=offset, limit=limit)
+) -> NotesPage:
+    items = notes_db.list_notes(db, offset=offset, limit=limit)
+    total = notes_db.count_notes(db)
+    return NotesPage(items=items, offset=offset, limit=limit, total=total)
 
 
 @router.get("/{note_id}", response_model=NoteOut)
