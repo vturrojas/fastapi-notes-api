@@ -9,6 +9,7 @@ Built as a reference project for modern FastAPI structure, testing, and CI.
 - Pytest-based test suite
 - GitHub Actions CI
 - FastAPI CLI (`fastapi dev`, `fastapi run`)
+- Dockerfile for containerized runs
 
 ## Project Structure
 ```text

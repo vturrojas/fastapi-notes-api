@@ -1,5 +1,5 @@
-import pytest
 import httpx
+import pytest
 
 from app.main import app
 
@@ -37,6 +37,7 @@ async def test_patch_updates_only_one_field():
         patched = patch.json()
         assert patched["title"] == "T1"
         assert patched["body"] == "B2"
+
 
 @pytest.mark.anyio
 async def test_list_notes_paginates_with_limit_and_offset():

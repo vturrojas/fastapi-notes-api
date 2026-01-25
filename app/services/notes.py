@@ -1,23 +1,23 @@
 from __future__ import annotations
 
+import builtins
 from dataclasses import dataclass
-from datetime import datetime, timezone
-from typing import Dict, List
+from datetime import UTC, datetime
 
-from app.schemas.notes import NoteCreate, NoteUpdate, NoteOut
+from app.schemas.notes import NoteCreate, NoteOut, NoteUpdate
 
 
 def utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 @dataclass
 class NotesStore:
-    _notes: Dict[int, NoteOut]
+    _notes: dict[int, NoteOut]
     _next_id: int
 
     @classmethod
-    def new(cls) -> "NotesStore":
+    def new(cls) -> NotesStore:
         return cls(_notes={}, _next_id=1)
 
     def create(self, payload: NoteCreate) -> NoteOut:
@@ -33,7 +33,7 @@ class NotesStore:
         self._next_id += 1
         return note
 
-    def list(self, offset: int = 0, limit: int = 20) -> List[NoteOut]:
+    def list(self, offset: int = 0, limit: int = 20) -> builtins.list[NoteOut]:
         keys = sorted(self._notes.keys())
         sliced = keys[offset : offset + limit]
         return [self._notes[k] for k in sliced]
