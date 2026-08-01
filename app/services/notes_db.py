@@ -49,7 +49,7 @@ def get(db: Session, note_id: int) -> NoteOut | None:
 
 def update(db: Session, note_id: int, payload: NoteUpdate) -> NoteOut | None:
     n = db.get(Note, note_id)
-    if not n:
+    if not n or n.deleted_at is not None:
         return None
 
     if payload.title is not None:

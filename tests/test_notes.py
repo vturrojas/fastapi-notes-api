@@ -26,6 +26,18 @@ async def test_get_missing_note_returns_404():
 
 
 @pytest.mark.anyio
+async def test_get_existing_note_returns_created_note():
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as ac:
+        created = await ac.post("/notes", json={"title": "Readable", "body": "Details"})
+
+        resp = await ac.get(f"/notes/{created.json()['id']}")
+
+        assert resp.status_code == 200
+        assert resp.json()["title"] == "Readable"
+
+
+@pytest.mark.anyio
 async def test_patch_updates_only_one_field():
     transport = httpx.ASGITransport(app=app)
     async with httpx.AsyncClient(transport=transport, base_url="http://test") as ac:
@@ -37,6 +49,15 @@ async def test_patch_updates_only_one_field():
         patched = patch.json()
         assert patched["title"] == "T1"
         assert patched["body"] == "B2"
+
+
+@pytest.mark.anyio
+async def test_patch_missing_note_returns_404():
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as ac:
+        resp = await ac.patch("/notes/9999", json={"title": "Missing"})
+
+        assert resp.status_code == 404
 
 
 @pytest.mark.anyio
@@ -87,3 +108,44 @@ async def test_soft_deleted_note_is_hidden_everywhere():
         payload = resp.json()
         assert payload["total"] == 0
         assert payload["items"] == []
+
+
+@pytest.mark.anyio
+async def test_soft_deleted_note_cannot_be_updated():
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as ac:
+        created = await ac.post("/notes", json={"title": "T1", "body": "B1"})
+        note_id = created.json()["id"]
+        await ac.delete(f"/notes/{note_id}")
+
+        resp = await ac.patch(f"/notes/{note_id}", json={"title": "Changed"})
+
+        assert resp.status_code == 404
+
+
+@pytest.mark.anyio
+async def test_delete_missing_note_returns_404():
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as ac:
+        resp = await ac.delete("/notes/9999")
+
+        assert resp.status_code == 404
+
+
+@pytest.mark.anyio
+async def test_create_rejects_empty_title():
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as ac:
+        resp = await ac.post("/notes", json={"title": "", "body": "Invalid"})
+
+        assert resp.status_code == 422
+
+
+@pytest.mark.anyio
+async def test_health_reports_ok():
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as ac:
+        resp = await ac.get("/health")
+
+        assert resp.status_code == 200
+        assert resp.json() == {"status": "ok"}

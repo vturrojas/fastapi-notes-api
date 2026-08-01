@@ -1,9 +1,16 @@
 ![CI](https://github.com/vturrojas/fastapi-notes-api/actions/workflows/tests.yml/badge.svg)
 
 # FastAPI Notes API
+
+## Project Status
+
+This repository is preserved as an early backend engineering exercise. Active work has moved to more advanced projects.
+
+It is no longer under active development. Dependencies, deployment assumptions, and security posture should be reviewed before reuse in any active environment.
+
 Designed to emphasize correctness, clarity, and safe evolution over premature optimization.
 
-A production-style FastAPI backend demonstrating clean API design, data lifecycle management, pagination, soft deletion, and schema migrations with modern Python tooling, with an emphasis on architecture, correctness, and maintainability.
+A FastAPI backend exercise demonstrating clean API design, data lifecycle management, pagination, soft deletion, and schema migrations with modern Python tooling, with an emphasis on architecture, correctness, and maintainability.
 
 This project focuses on **architecture, correctness, and maintainability**, not framework shortcuts.
 
@@ -16,7 +23,7 @@ This project focuses on **architecture, correctness, and maintainability**, not 
 ## What This Project Demonstrates
 
 - RESTful API design with FastAPI and explicit SQLAlchemy 2.0 session management
-- SQLite persistence for local development with PostgreSQL-compatible schema and migrations
+- SQLite persistence for local development with versioned schema migrations
 - Pagination with metadata (items, offset, limit, total)
 - Soft deletes using a deleted_at column
 - Alembic migrations for schema evolution
@@ -96,7 +103,7 @@ source .venv/bin/activate
 make deps
 
 # apply database migrations (SQLite by default)
-python -m alembic upgrade head
+alembic upgrade head
 
 # run development server
 make dev
@@ -112,6 +119,9 @@ http://127.0.0.1:8000/docs
 
 ```bash
 make test
+
+# run formatting, linting, and tests with the enforced 80% coverage gate
+make ci
 ```
 
 Tests exercise the API via async HTTP clients to ensure refactors do not break behavior.

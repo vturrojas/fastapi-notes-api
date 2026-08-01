@@ -10,7 +10,7 @@ test:
 	pytest -q
 
 cov:
-	pytest -q --cov=app --cov-report=term-missing
+	pytest -q --cov=app --cov-report=term-missing --cov-fail-under=80
 
 lint:
 	ruff check .
